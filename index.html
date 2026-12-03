@@ -1773,7 +1773,7 @@ body.sem-anim .jogo-selo-n,body.calmo .jogo-selo-n{animation:none}
 <script>window.__contaSim=true;</script>
 <script>
 /* Configuração do build (tools/build.js troca esta linha): proposta = versão de teste local, sem servidor */
-const BUILD={"proposta":true,"versao":"5.10","commit":"9131c55+"} /* Trilha v5.10-proposta · gerado por tools/build.js teste */;
+const BUILD={"proposta":true,"versao":"5.10","commit":"0bbecae"} /* Trilha v5.10-proposta · gerado por tools/build.js teste */;
 /* ---------- Ícones ---------- */
 const I = {
   rhythm:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3" fill="#0B7A7D"/><rect x="3" y="5" width="18" height="5" rx="2" fill="#09274D"/><path d="m8 15 2.5 2.5L16 12" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -19923,9 +19923,10 @@ try{['qcRes','qcPagoW','qcUltimo'].forEach(k=>{if(!ESTADO_SOBE.includes(k))ESTAD
    - No Banco da 5–7, os potes viram os vidros, e o Sonho mostra a Árvore em 5 estágios (imagem, sem número de rendimento).
    Textos provisórios: Curadoria. */
 const TATIL_ART='arte/tatil-', TATIL_MAX_MONTE=20, TATIL_MAX_VIDRO=12;
-const TXT_TATIL_TIT=n=>`Você tem ${n} ${n===1?'Semente':'Sementes'} para guardar`;
-const TXT_TATIL_DICA='Toque num vidro ou arraste uma Semente até ele.';
-const TXT_TATIL_PRONTO='Pronto!', TXT_TATIL_FALTA=n=>`Faltam ${n} no monte`, TXT_TATIL_DEVOLVE='Tirar uma';
+const TXT_TATIL_TIT=n=>`Você tem ${n} ${n===1?'Semente':'Sementes'} para dividir`; // Curadoria: o Agora é para usar, então "guardar" não serve para os 4
+const TXT_TATIL_DICA='Toque num pote ou arraste uma Semente até ele.';
+const TXT_TATIL_PRONTO='Pronto!', TXT_TATIL_FALTA=n=>n===1?'Falta 1 no monte':`Faltam ${n} no monte`, TXT_TATIL_DEVOLVE='Tirar uma Semente';
+const TXT_TATIL_NO={agora:'no Agora',reserva:'na Reserva',sonho:'no Sonho',compartilhar:'no Compartilhar'}, TXT_TATIL_DO={agora:'do Agora',reserva:'da Reserva',sonho:'do Sonho',compartilhar:'do Compartilhar'};
 const TXT_TATIL_NOME={agora:'Agora: o que eu uso agora',reserva:'Reserva: para quando algo der errado',sonho:'Sonho: para o que eu quero muito',compartilhar:'Compartilhar: para ajudar alguém'};
 const TXT_ARVORE=['A sua Árvore acabou de brotar.','A sua Árvore está crescendo.','A sua Árvore já tem galhos.','A sua Árvore está florindo.','A sua Árvore deu frutinhos!'];
 const tatilOk=()=>{try{return faixa().id==='5-7'}catch(e){return false}};
@@ -19941,10 +19942,10 @@ function askSplitTatil(total,reason,then,origem){total=Math.round(total);if(tota
   const draw=()=>{const r=monte();
     m.firstChild.innerHTML=`<div class="eyebrow">${escF(reason||'')}</div><h2>${TXT_TATIL_TIT(total)}</h2><p>${TXT_TATIL_DICA}</p>
       <div class="tatil-monte" aria-label="Monte: ${r} Sementes">${Array.from({length:Math.min(r,TATIL_MAX_MONTE)},()=>`<span class="tatil-sem" data-sem="1">${tatilImg('semente')}</span>`).join('')}${r>TATIL_MAX_MONTE?`<b class="tatil-mais">+${r-TATIL_MAX_MONTE}</b>`:''}${r===0?`<b class="tatil-vazio">✔</b>`:''}</div>
-      <div class="tatil-vidros">${POTS.map(p=>`<div class="tatil-vidro" data-pote="${p.k}"><button type="button" class="tatil-jar" data-pote="${p.k}" aria-label="Pôr uma Semente no ${p.name}">${tatilImg('vidro-'+p.k,'tatil-jar-img')}
+      <div class="tatil-vidros">${POTS.map(p=>`<div class="tatil-vidro" data-pote="${p.k}"><button type="button" class="tatil-jar" data-pote="${p.k}" aria-label="Pôr uma Semente ${TXT_TATIL_NO[p.k]||('no '+p.name)}">${tatilImg('vidro-'+p.k,'tatil-jar-img')}
           <span class="tatil-dentro">${Array.from({length:Math.min(v[p.k],TATIL_MAX_VIDRO)},()=>tatilImg('semente','tatil-mini')).join('')}</span></button>
         <b class="tatil-nome">${p.name}</b><span class="tatil-n">${v[p.k]}</span>
-        <button type="button" class="tatil-volta" data-volta="${p.k}" ${v[p.k]?'':'disabled'} aria-label="${TXT_TATIL_DEVOLVE} do ${p.name}">↩</button></div>`).join('')}</div>
+        <button type="button" class="tatil-volta" data-volta="${p.k}" ${v[p.k]?'':'disabled'} aria-label="${TXT_TATIL_DEVOLVE} ${TXT_TATIL_DO[p.k]||('do '+p.name)}">↩</button></div>`).join('')}</div>
       <div class="row"><button class="btn" id="tt-ok" ${r?'disabled':''}>${r?TXT_TATIL_FALTA(r):TXT_TATIL_PRONTO}</button></div>`;
     m.querySelectorAll('.tatil-jar').forEach(b=>b.onclick=()=>poe(b.dataset.pote));
     m.querySelectorAll('[data-volta]').forEach(b=>b.onclick=()=>{const k=b.dataset.volta;if(v[k]>0){v[k]--;draw()}});
