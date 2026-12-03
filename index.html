@@ -1750,7 +1750,7 @@ body.sem-anim .jogo-selo-n,body.calmo .jogo-selo-n{animation:none}
 <script>window.__contaSim=true;</script>
 <script>
 /* Configuração do build (tools/build.js troca esta linha): proposta = versão de teste local, sem servidor */
-const BUILD={"proposta":true,"versao":"5.6","commit":"24f5d62"} /* Trilha v5.6-proposta · gerado por tools/build.js teste */;
+const BUILD={"proposta":true,"versao":"5.6.1","commit":"7fd4c88"} /* Trilha v5.6.1-proposta · gerado por tools/build.js teste */;
 /* ---------- Ícones ---------- */
 const I = {
   rhythm:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3" fill="#0B7A7D"/><rect x="3" y="5" width="18" height="5" rx="2" fill="#09274D"/><path d="m8 15 2.5 2.5L16 12" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -13534,6 +13534,7 @@ const CALC_PEDE_CONTA=/sobr[ao]|troco|total|ao\s+todo|juntos?\b|junta\b|a\s+mais
 const CALC_UM_NUM=/por\s+(?:mês|semana|dia|ano|hora)|ao\s+(?:mês|ano)|%/i;
 // 5-7: só soma ou subtração (sem multiplicar, dividir nem porcentagem)
 const CALC_SO_SOMA=/×|÷|%|\bvezes\b|\bcada\b|\bpor\s+(?:semana|dia|mês|hora|vez|rodada)|\bdurante\b|\ba\s+cada\b|\bdobro\b|\bmetade\b|\bdivid/i;
+const CALC_DINHEIRO=/R\$|%|\breais\b|\bSementes?\b|\bmoedas?\b/i;
 function precisaCalculadora(ex,f){
   if(!ex||typeof ex!=='object')return false;
   if(ex.calc===true)return true;if(ex.calc===false)return false;
@@ -13544,6 +13545,9 @@ function precisaCalculadora(ex,f){
   if(ex.type!=='choice'||!Array.isArray(ex.opts)||ex.opts.length<2)return false;
   const q=calcTxt(ex.q);
   if(CALC_QUAL_CONTA.test(q)||ex.opts.some(calcOpcaoOperacao))return false;
+  // v5.7 (Rodrigo, 03/12: "a calculadora nas perguntas que têm necessidade de conta"): a partir dos 8 anos, enunciado com 2 números ou mais
+  // e pelo menos um valor em R$, % ou Sementes também ganha o botão, mesmo com respostas em frase (custo por mês, franquia, frete, parte do preço)
+  if(f!=='5-7'&&!ex.opts.every(calcOpcaoValor)&&calcNumsDe(q).length>=2&&CALC_DINHEIRO.test(q))return true;
   if(!ex.opts.every(calcOpcaoValor))return false;
   const nq=calcNumsDe(q);if(nq.length<2&&!(f!=='5-7'&&nq.length===1&&CALC_UM_NUM.test(q)))return false;
   // a resposta certa já está escrita no enunciado e nada pede conta: é ler, comparar ou escolher, não calcular
